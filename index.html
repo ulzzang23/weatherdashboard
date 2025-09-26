@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Dashboard</title>
+    
+    <!-- Vue 3 CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    
+    <style>
+        [v-cloak] { display: none; }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f9f0 0%, #ffffff 100%);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e8f5e8;
+            overflow: hidden;
+        }
+
+        .header-card {
+            padding: 32px;
+            margin-bottom: 32px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #059669;
+            font-size: 1.1rem;
+        }
+
+        .time-container {
+            text-align: right;
+        }
+
+        .time {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            font-family: 'Courier New', monospace;
+        }
+
+        .time-label {
+            color: #059669;
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        .city-selector {
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .city-selector-content {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .city-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .city-btn {
+            padding: 12px 24px;
+            border-radius: 25px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .city-btn.active {
+            background: #059669;
+            color: white;
+            box-shadow: 0 4px 15px rgba(5, 150, 105, 0.3);
+        }
+
+        .city-btn:not(.active) {
+            background: #f0f9f0;
+            color: #047857;
+        }
+
+        .city-btn:not(.active):hover {
+            background: #dcfce7;
+            transform: translateY(-2px);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 32px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .current-weather {
+            padding: 40px;
+        }
+
+        .weather-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .weather-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .location {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #059669;
+            margin-top: 8px;
+        }
+
+        .temperature {
+            font-size: 4rem;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .condition {
+            color: #666;
+            font-size: 1.2rem;
+            margin-top: 8px;
+        }
+
+        .weather-icon-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 40px 0;
+        }
+
+        .weather-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: #f0f9f0;
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .uv-card, .forecast-card {
+            padding: 32px;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 24px;
+        }
+
+        .uv-index {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 12px;
+        }
+
+        .uv-level {
+            color: #059669;
+            font-size: 1rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e5e5;
+            border-radius: 4px;
+            margin-top: 16px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981 0%, #f59e0b 100%);
+            border-radius: 4px;
+            transition: width 0.8s ease;
+        }
+
+        .forecast-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .forecast-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: #f0f9f0;
+            border-radius: 16px;
+        }
+
+        .forecast-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .forecast-day {
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .forecast-condition {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .forecast-temp {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        .icon-large {
+            width: 96px;
+            height: 96px;
+        }
+
+        .icon-medium {
+            width: 32px;
+            height: 32px;
+        }
+
+        .icon-green {
+            color: #059669;
+        }
+
+        .icon-yellow {
+            color: #f59e0b;
+        }
+
+        .icon-blue {
+            color: #3b82f6;
+        }
+
+        .icon-gray {
+            color: #6b7280;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 16px;
+            }
+
+            .title {
+                font-size: 2rem;
+            }
+
+            .temperature {
+                font-size: 3rem;
+            }
+
+            .weather-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .current-weather, .uv-card, .forecast-card {
+                padding: 24px;
+            }
+
+            .weather-stats {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 16px;
+            }
+
+            .city-buttons {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app" v-cloak>
+        <weather-dashboard></weather-dashboard>
+    </div>
+
+    <script>
+        const { createApp, ref, onMounted, onUnmounted, computed } = Vue;
+
+        const WeatherDashboard = {
+            setup() {
+                const currentTime = ref(new Date());
+                const selectedCity = ref('Jakarta');
+                
+                // Mock weather data
+                const weatherData = ref({
+                    Jakarta: {
+                        temperature: 32,
+                        condition: 'Berawan Sebagian',
+                        humidity: 75,
+                        windSpeed: 12,
+                        visibility: 8,
+                        pressure: 1013,
+                        uvIndex: 6,
+                        icon: 'cloud'
+                    },
+                    Bekasi: {
+                        temperature: 31,
+                        condition: 'Cerah',
+                        humidity: 68,
+                        windSpeed: 8,
+                        visibility: 10,
+                        pressure: 1015,
+                        uvIndex: 7,
+                        icon: 'sun'
+                    },
+                    Bandung: {
+                        temperature: 26,
+                        condition: 'Hujan Ringan',
+                        humidity: 85,
+                        windSpeed: 15,
+                        visibility: 6,
+                        pressure: 1010,
+                        uvIndex: 3,
+                        icon: 'rain'
+                    }
+                });
+
+                const weeklyForecast = ref([
+                    { day: 'Senin', temp: '32°', icon: 'sun', condition: 'Cerah' },
+                    { day: 'Selasa', temp: '30°', icon: 'cloud', condition: 'Berawan' },
+                    { day: 'Rabu', temp: '28°', icon: 'rain', condition: 'Hujan' },
+                    { day: 'Kamis', temp: '29°', icon: 'cloud', condition: 'Berawan' },
+                    { day: 'Jumat', temp: '31°', icon: 'sun', condition: 'Cerah' },
+                    { day: 'Sabtu', temp: '33°', icon: 'sun', condition: 'Cerah' },
+                    { day: 'Minggu', temp: '30°', icon: 'cloud', condition: 'Berawan' }
+                ]);
+
+                const cities = ['Jakarta', 'Bekasi', 'Bandung'];
+
+                let timeInterval;
+
+                onMounted(() => {
+                    timeInterval = setInterval(() => {
+                        currentTime.value = new Date();
+                    }, 1000);
+                });
+
+                onUnmounted(() => {
+                    if (timeInterval) {
+                        clearInterval(timeInterval);
+                    }
+                });
+
+                const formatTime = (date) => {
+                    return date.toLocaleTimeString('id-ID', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit'
+                    });
+                };
+
+                const formatDate = (date) => {
+                    return date.toLocaleDateString('id-ID', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    });
+                };
+
+                const getUvLevel = (uvIndex) => {
+                    if (uvIndex <= 3) return 'Rendah';
+                    if (uvIndex <= 6) return 'Sedang';
+                    if (uvIndex <= 8) return 'Tinggi';
+                    return 'Sangat Tinggi';
+                };
+
+                const getProgressWidth = (uvIndex) => {
+                    return Math.min((uvIndex / 12) * 100, 100);
+                };
+
+                return {
+                    currentTime,
+                    selectedCity,
+                    weatherData,
+                    weeklyForecast,
+                    cities,
+                    formatTime,
+                    formatDate,
+                    getUvLevel,
+                    getProgressWidth
+                };
+            },
+            template: `
+                <div class="container">
+                    <!-- Header -->
+                    <div class="card header-card">
+                        <div class="header-content">
+                            <div>
+                                <h1 class="title">Weather Dashboard</h1>
+                                <p class="subtitle">{{ formatDate(currentTime) }}</p>
+                            </div>
+                            <div class="time-container">
+                                <div class="time">{{ formatTime(currentTime) }}</div>
+                                <div class="time-label">Waktu Lokal</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- City Selection -->
+                    <div class="card city-selector">
+                        <div class="city-selector-content">
+                            <i data-lucide="map-pin" class="icon icon-green"></i>
+                            <div class="city-buttons">
+                                <button
+                                    v-for="city in cities"
+                                    :key="city"
+                                    @click="selectedCity = city"
+                                    :class="['city-btn', { active: selectedCity === city }]"
+                                >
+                                    {{ city }}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="main-grid">
+                        <!-- Current Weather -->
+                        <div class="card current-weather">
+                            <div class="weather-header">
+                                <div>
+                                    <h2 class="weather-title">Cuaca Saat Ini</h2>
+                                    <div class="location">
+                                        <i data-lucide="map-pin" class="icon"></i>
+                                        {{ selectedCity }}
+                                    </div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div class="temperature">{{ weatherData[selectedCity].temperature }}°C</div>
+                                    <div class="condition">{{ weatherData[selectedCity].condition }}</div>
+                                </div>
+                            </div>
+
+                            <div class="weather-icon-container">
+                                <i 
+                                    :data-lucide="weatherData[selectedCity].icon === 'sun' ? 'sun' : weatherData[selectedCity].icon === 'rain' ? 'cloud-rain' : 'cloud'"
+                                    :class="['icon-large', weatherData[selectedCity].icon === 'sun' ? 'icon-yellow' : weatherData[selectedCity].icon === 'rain' ? 'icon-blue' : 'icon-gray']"
+                                ></i>
+                            </div>
+
+                            <div class="weather-stats">
+                                <div class="stat-card">
+                                    <div class="stat-header">
+                                        <i data-lucide="droplets" class="icon icon-green"></i>
+                                        <span class="stat-label">Kelembaban</span>
+                                    </div>
+                                    <div class="stat-value">{{ weatherData[selectedCity].humidity }}%</div>
+                                </div>
+
+                                <div class="stat-card">
+                                    <div class="stat-header">
+                                        <i data-lucide="wind" class="icon icon-green"></i>
+                                        <span class="stat-label">Kecepatan Angin</span>
+                                    </div>
+                                    <div class="stat-value">{{ weatherData[selectedCity].windSpeed }} km/h</div>
+                                </div>
+
+                                <div class="stat-card">
+                                    <div class="stat-header">
+                                        <i data-lucide="eye" class="icon icon-green"></i>
+                                        <span class="stat-label">Jarak Pandang</span>
+                                    </div>
+                                    <div class="stat-value">{{ weatherData[selectedCity].visibility }} km</div>
+                                </div>
+
+                                <div class="stat-card">
+                                    <div class="stat-header">
+                                        <i data-lucide="gauge" class="icon icon-green"></i>
+                                        <span class="stat-label">Tekanan Udara</span>
+                                    </div>
+                                    <div class="stat-value">{{ weatherData[selectedCity].pressure }} mb</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sidebar -->
+                        <div class="sidebar">
+                            <!-- UV Index -->
+                            <div class="card uv-card">
+                                <h3 class="card-title">
+                                    <i data-lucide="sun" class="icon icon-green"></i>
+                                    Indeks UV
+                                </h3>
+                                <div class="uv-index">{{ weatherData[selectedCity].uvIndex }}</div>
+                                <div class="uv-level">{{ getUvLevel(weatherData[selectedCity].uvIndex) }}</div>
+                                <div class="progress-bar">
+                                    <div 
+                                        class="progress-fill"
+                                        :style="{ width: getProgressWidth(weatherData[selectedCity].uvIndex) + '%' }"
+                                    ></div>
+                                </div>
+                            </div>
+
+                            <!-- 7 Day Forecast -->
+                            <div class="card forecast-card">
+                                <h3 class="card-title">
+                                    <i data-lucide="calendar" class="icon icon-green"></i>
+                                    Prakiraan 7 Hari
+                                </h3>
+                                <div class="forecast-list">
+                                    <div 
+                                        v-for="(day, index) in weeklyForecast" 
+                                        :key="index"
+                                        class="forecast-item"
+                                    >
+                                        <div class="forecast-left">
+                                            <i 
+                                                :data-lucide="day.icon === 'sun' ? 'sun' : day.icon === 'rain' ? 'cloud-rain' : 'cloud'"
+                                                :class="['icon-medium', day.icon === 'sun' ? 'icon-yellow' : day.icon === 'rain' ? 'icon-blue' : 'icon-gray']"
+                                            ></i>
+                                            <div>
+                                                <div class="forecast-day">{{ day.day }}</div>
+                                                <div class="forecast-condition">{{ day.condition }}</div>
+                                            </div>
+                                        </div>
+                                        <div class="forecast-temp">{{ day.temp }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `
+        };
+
+        createApp({
+            components: {
+                WeatherDashboard
+            }
+        }).mount('#app');
+
+        // Initialize Lucide icons
+        lucide.createIcons();
+        
+        // Re-initialize icons when Vue updates the DOM
+        setInterval(() => {
+            lucide.createIcons();
+        }, 100);
+    </script>
+</body>
+</html>
